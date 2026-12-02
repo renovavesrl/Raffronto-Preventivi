@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raffronto preventivi – Camponogara</title>
+<style>
+:root{--bg:#f6f5f2;--card:#fff;--ink:#1d2327;--mut:#6b7378;--line:#e3e1da;--acc:#1f6f5c;--accbg:#e4f2ee;--warn:#b4531a;--best:#e8f5e9;--bestink:#1b6b3a;--slot:#f1efe9;--live:#fff7e0}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{padding:14px 20px 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+h1{font-size:18px;margin:0;font-weight:650}
+h1 input{font:inherit;font-weight:650;border:1px solid transparent;background:transparent;border-radius:6px;padding:2px 6px;width:480px;max-width:90vw}
+h1 input:hover,h1 input:focus{border-color:var(--line);background:#fff;outline:none}
+.sp{flex:1}
+button,select{font:inherit}
+.btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 11px;cursor:pointer;color:var(--ink)}
+.btn:hover{border-color:#bdb9ad}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.sm{padding:2px 7px;font-size:12px}
+.btn.on{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.btn.danger{color:var(--warn)}
+.btn.armed{background:var(--warn);color:#fff;border-color:var(--warn)}
+nav{display:flex;gap:4px;padding:10px 20px 0;border-bottom:1px solid var(--line)}
+nav button{border:0;background:transparent;padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;color:var(--mut);font-weight:550}
+nav button.act{background:var(--card);color:var(--ink);box-shadow:0 -1px 0 var(--line),1px 0 0 var(--line),-1px 0 0 var(--line)}
+main{padding:14px 20px 40px}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-bottom:12px}
+.bar label{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:calc(100vh - 210px)}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th,td{padding:5px 9px;border-bottom:1px solid var(--line);white-space:nowrap}
+thead th{position:sticky;top:0;background:#faf9f6;z-index:3;text-align:right;font-weight:600;vertical-align:bottom}
+thead th.l{text-align:left}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.grp td{background:#efede6;font-weight:650;border-top:1px solid #d8d5ca}
+tr.grp input{font-weight:650}
+tr.off:hover td{background:#fbfaf6}
+tr.off.sel td{background:var(--accbg)}
+tr.off.sel:hover td{background:var(--accbg)}
+td.live,th.live{background:var(--live)}
+tr.off.sel td.live{background:#ffeeb3}
+td.slot,th.slot{background:var(--slot)}
+tr.grp td.live,tr.grp td.slot{background:#efede6}
+td.best .amt{color:var(--bestink);font-weight:600}
+.badge{display:inline-block;font-size:10px;background:var(--best);color:var(--bestink);border-radius:9px;padding:0 6px;margin-left:5px;vertical-align:middle}
+input.cell{font:inherit;border:1px solid transparent;background:transparent;padding:2px 5px;border-radius:5px;width:100%;color:inherit}
+input.cell:hover{border-color:var(--line)}
+input.cell:focus{border-color:var(--acc);background:#fff;outline:none}
+input.amt{text-align:right;width:118px;font-variant-numeric:tabular-nums}
+input.nm{min-width:170px}
+.dim{color:#b5b2a7}
+tfoot td{position:sticky;bottom:0;background:#fff;font-weight:600;border-top:2px solid #cfcbbd;z-index:2}
+tfoot td{height:36px;padding-top:0;padding-bottom:0}tfoot tr:first-child td{bottom:36px;border-top:2px solid #cfcbbd}tfoot tr.t2 td{bottom:0;border-top:1px solid var(--line)}
+.slothead{display:flex;flex-direction:column;gap:3px;align-items:flex-end;min-width:122px}
+.slothead input{font-weight:600;text-align:right;font-size:12px}
+.slothead .row{display:flex;gap:3px}
+.rd{width:16px;height:16px;accent-color:var(--acc);cursor:pointer}
+.ctl{width:28px;text-align:center}
+.hide{display:none}
+.sumtable{max-width:1100px}
+.sumtable td,.sumtable th{padding:8px 12px}
+.sumtable tr.big td{font-weight:650;background:#faf9f6}
+.sumtable tr.res td{font-weight:700;font-size:15px;background:var(--accbg)}
+.neg{color:var(--warn)}
+.two{display:grid;grid-template-columns:1fr;gap:16px;max-width:1100px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:16px;max-width:1100px}
+.panel h2{font-size:14px;margin:0 0 10px}
+.dl td{padding:4px 8px}
+.muted{color:var(--mut)}
+dialog{border:1px solid var(--line);border-radius:12px;padding:16px;width:min(720px,94vw);box-shadow:0 12px 40px rgba(0,0,0,.2)}
+dialog::backdrop{background:rgba(0,0,0,.3)}
+textarea{width:100%;height:260px;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;border:1px solid var(--line);border-radius:8px;padding:8px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1d2327;color:#fff;padding:8px 14px;border-radius:8px;opacity:0;transition:.25s;pointer-events:none;z-index:50}
+.toast.show{opacity:1}
+tr.grp td.n{font-weight:650}
+tr.sub td{font-size:13px;background:#fcfbf8}
+tr.sub td.d{padding-left:26px}
+tr.sub td.live{background:#fffbea}
+tr.sub td.slot{background:#f6f4ee}
+.tp{font:inherit;font-size:12px;border:1px solid var(--line);border-radius:5px;padding:1px 2px;background:#fff;margin-right:4px}
+.sgn{display:inline-block;width:16px;font-weight:700;text-align:center}
+.pl{color:var(--bestink)}.mi{color:var(--warn)}
+.tg{border:0;background:transparent;cursor:pointer;font-size:13px;color:var(--mut);padding:0 2px;width:22px}
+#prjSel{max-width:280px;font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:7px;background:#fff}
+.prj{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#saveState{font-size:12px}
+#saveState.err{color:var(--warn)}
+#ghdlg{width:min(780px,96vw)}
+.gf{display:grid;grid-template-columns:170px 1fr;gap:8px 12px;align-items:center;margin:10px 0}
+.gf label.l{color:var(--mut)}
+.in{font:inherit;border:1px solid var(--line);border-radius:7px;padding:6px 9px;width:100%;background:#fff}
+.in:focus{outline:none;border-color:var(--acc)}
+#ghMsg{margin-top:10px;padding:8px 10px;border-radius:8px;background:#f4f2ec;min-height:20px;font-size:13px;white-space:pre-wrap}
+#ghMsg.ok{background:var(--best);color:var(--bestink)}
+#ghMsg.err{background:#fdece3;color:var(--warn)}
+#ghDot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#c9c5b8;margin-left:4px}
+#ghDot.ok{background:#2e9e5b}#ghDot.err{background:#d9622b}
+.hint{font-size:12px;color:var(--mut);margin:2px 0 0}
+#printArea{display:none}
+.pa{font:11px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#111;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pa h2{font-size:15px;margin:0 0 2px}
+.pa .meta{color:#666;font-size:10px;margin-bottom:8px}
+.pa h3{font-size:12px;margin:14px 0 4px}
+.pa table{width:100%;border-collapse:collapse}
+.pa th,.pa td{border-bottom:1px solid #ddd;padding:3px 6px;position:static}
+.pa th{background:#f0eee8;text-align:right;font-weight:650}
+.pa th:first-child,.pa td:first-child{text-align:left;white-space:normal}
+.pa td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pa tr.grp td{background:#efede6;font-weight:700}
+.pa tr.off td:first-child{padding-left:14px}
+.pa tr.sub td{color:#555;font-size:10px}
+.pa tr.sub td:first-child{padding-left:26px}
+.pa tr.tot td{font-weight:700;border-top:2px solid #888}
+.pa tr.res td{font-weight:700;background:#e4f2ee}
+.pa thead{display:table-header-group}
+.pa tr{break-inside:avoid}
+.pa .neg{color:#b4531a}
+#pprev{border:1px solid var(--line);border-radius:8px;padding:12px;max-height:340px;overflow:auto;background:#fff;margin-top:10px}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.pgrid label{display:block;padding:2px 0;cursor:pointer}
+#pdlg{width:min(940px,96vw)}
+@media print{
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important}
+  html,body{background:#fff}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1><input id="titolo" aria-label="Titolo" spellcheck="false"></h1>
+  <div class="prj"><select id="prjSel" aria-label="Progetto"></select><button class="btn" data-act="newprj">+ Nuovo progetto</button><button class="btn" data-act="dupprj">Duplica</button><button class="btn danger" data-act="delprj">Elimina</button><span class="muted" id="saveState"></span></div>
+  <span class="sp"></span>
+  <button class="btn" data-act="github">GitHub<span id="ghDot"></span></button>
+  <button class="btn" data-act="dati">Salva / Carica dati</button>
+  <button class="btn" data-act="stampa">Stampa / PDF</button>
+</header>
+<nav>
+  <button data-tab="confronto" class="act">Confronto</button>
+  <button data-tab="riepilogo">Riepilogo e detrazioni</button>
+</nav>
+<main>
+  <section id="tab-confronto">
+    <div class="bar">
+      <span><label>Fissa la selezione attuale in</label>
+      <select id="slotSel"></select>
+      <button class="btn pri" data-act="fissa">Fissa i valori</button></span>
+      <button class="btn danger" data-act="resetsel" id="btnResetSel">Azzera selezione</button>
+      <label class="muted"><input type="checkbox" id="onlyAll"> mostra solo lavorazioni con più offerte</label>
+      <span class="sp"></span>
+      <button class="btn" data-act="edit" id="btnEdit">Modifica struttura</button>
+      <button class="btn hide edit-only" data-act="addlav">+ Lavorazione</button>
+    </div>
+    <div class="card"><table id="tbl"></table></div>
+    <p class="muted" style="margin:10px 2px 0">Seleziona un'impresa per ogni lavorazione (clic di nuovo per deselezionare). «Fissa i valori» salva la selezione e gli importi in un'ipotesi; «Carica» la riporta nella selezione attuale. In verde l'offerta più bassa di ogni lavorazione. Con «+ Voce ±» accanto a ciascuna impresa aggiungi un sotto-elemento da impostare come <b>Addizione</b> o <b>Sottrazione</b>: la voce spuntata si somma/sottrae all'importo di quell'impresa quando è lei la selezionata (il «netto» è mostrato accanto al nome), e si congela insieme all'ipotesi.</p>
+  </section>
+
+  <section id="tab-riepilogo" class="hide">
+    <div class="card" style="max-width:1100px"><table class="sumtable" id="sum"></table></div>
+    <div class="panel">
+      <h2>Da detrarre</h2>
+      <table class="dl" id="detr"></table>
+      <div style="margin-top:8px"><button class="btn sm" data-act="adddetr">+ Voce</button>
+      <span class="muted" style="margin-left:10px">Le voci spuntate vengono sottratte dal totale imponibile.</span></div>
+    </div>
+    <div class="panel">
+      <h2>IVA</h2>
+      Aliquota <input class="cell amt" id="iva" style="width:70px;border-color:var(--line)"> %
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <h2 style="margin:0 0 8px;font-size:16px">Salva / Carica dati</h2>
+  <p class="muted" style="margin:0 0 8px">I progetti si salvano da soli nel browser. Per portarli su un altro PC (o fare una copia di sicurezza) copia questo testo, oppure scarica il file; per importare incolla il testo e premi «Importa come nuovo progetto».</p>
+  <textarea id="json" spellcheck="false"></textarea>
+  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+    <button class="btn" data-act="showone">Progetto corrente</button>
+    <button class="btn" data-act="showall">Tutti i progetti</button>
+    <button class="btn" data-act="copyjson">Copia</button>
+    <button class="btn" data-act="dljson">Scarica .json</button>
+    <label class="btn">Apri file… <input type="file" id="file" accept=".json,application/json" class="hide"></label>
+    <button class="btn pri" data-act="loadjson">Importa come nuovo progetto</button>
+    <span class="sp"></span>
+    <button class="btn" data-act="orig" id="btnOrig">Aggiungi il progetto originale dell'Excel</button>
+    <button class="btn" data-act="close">Chiudi</button>
+  </div>
+</dialog>
+<dialog id="ghdlg">
+  <h2 style="margin:0 0 4px;font-size:16px">Salvataggio su GitHub</h2>
+  <p class="muted" style="margin:0">Sincronizza i progetti con un <b>Gist</b> privato oppure con un file in un <b>repository</b>. Funziona dal file HTML aperto nel browser; nel Claude online le connessioni esterne sono bloccate.</p>
+  <div class="gf">
+    <label class="l">Destinazione</label>
+    <select class="in" data-gh="mode"><option value="gist">Gist (consigliato, più semplice)</option><option value="repo">Repository (file con cronologia dei commit)</option></select>
+
+    <label class="l">Token GitHub</label>
+    <div><input class="in" type="password" id="ghTok" placeholder="ghp_… / github_pat_…" autocomplete="off" spellcheck="false">
+      <label style="display:block;margin-top:4px;cursor:pointer"><input type="checkbox" data-gh="remember"> Ricorda il token su questo browser</label>
+      <p class="hint" id="ghTokHelp"></p></div>
+
+    <label class="l gh-gist">ID del Gist</label>
+    <div class="gh-gist"><input class="in" data-gh="gistId" placeholder="vuoto = crea un nuovo Gist privato al primo salvataggio" spellcheck="false"></div>
+    <label class="l gh-gist">Nome file nel Gist</label>
+    <div class="gh-gist"><input class="in" data-gh="gistFile" spellcheck="false"></div>
+
+    <label class="l gh-repo">Repository</label>
+    <div class="gh-repo"><input class="in" data-gh="repo" placeholder="utente/nome-repo" spellcheck="false"></div>
+    <label class="l gh-repo">Branch</label>
+    <div class="gh-repo"><input class="in" data-gh="branch" placeholder="vuoto = branch predefinito" spellcheck="false"></div>
+    <label class="l gh-repo">Percorso del file</label>
+    <div class="gh-repo"><input class="in" data-gh="path" spellcheck="false"></div>
+    <label class="l gh-repo">Messaggio di commit</label>
+    <div class="gh-repo"><input class="in" data-gh="msg"></div>
+
+    <label class="l">Cosa sincronizzare</label>
+    <select class="in" data-gh="scope"><option value="all">Tutti i progetti</option><option value="one">Solo il progetto corrente</option></select>
+    <label class="l">Salvataggio automatico</label>
+    <label style="cursor:pointer"><input type="checkbox" data-gh="auto"> Salva su GitHub qualche secondo dopo ogni modifica</label>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+    <button class="btn" data-act="ghtest">Verifica connessione</button>
+    <button class="btn pri" data-act="ghpush">Salva su GitHub ↑</button>
+    <button class="btn" data-act="ghpull">Scarica da GitHub ↓</button>
+    <button class="btn danger hide" data-act="ghforce" id="btnForce">Salva forzando (sovrascrive)</button>
+    <button class="btn" data-act="ghundo" id="btnUndo">Annulla ultimo scarico</button>
+    <span class="sp"></span>
+    <button class="btn" data-act="ghclose">Chiudi</button>
+  </div>
+  <div id="ghMsg"></div>
+  <p class="hint" id="ghLink"></p>
+  <p class="hint"><b>Scarica</b> unisce per progetto: quelli con lo stesso ID vengono sostituiti dalla versione su GitHub, gli altri restano. Prima dello scarico viene tenuta una copia locale (si ripristina con «Annulla ultimo scarico»). Il token è salvato solo nel browser, mai dentro i dati dei progetti.</p>
+</dialog>
+<dialog id="pdlg">
+  <h2 style="margin:0 0 8px;font-size:16px">Stampa / Salva PDF</h2>
+  <div class="pgrid">
+    <div><b>Colonne da stampare</b><div id="pcols" style="margin-top:4px"></div></div>
+    <div><b>Opzioni</b>
+      <div style="margin-top:4px">
+      <label><input type="checkbox" data-popt="subs"> Mostra le voci ± (addizioni / sottrazioni)</label>
+      <label><input type="checkbox" data-popt="hide"> Nascondi le righe senza valori nelle colonne scelte</label>
+      <label><input type="checkbox" data-popt="riep"> Aggiungi riepilogo, detrazioni e netto</label>
+      <label>Orientamento <select data-popt="orient"><option value="auto">Automatico</option><option value="portrait">Verticale</option><option value="landscape">Orizzontale</option></select></label>
+      </div>
+    </div>
+  </div>
+  <div id="pprev" class="pa"></div>
+  <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center">
+    <button class="btn pri" data-act="doprint" id="btnPrint">Stampa / Salva PDF</button>
+    <button class="btn" data-act="copytsv">Copia tabella (per Excel)</button>
+    <span class="sp"></span>
+    <button class="btn" data-act="pclose">Chiudi</button>
+  </div>
+  <p class="muted" style="margin:8px 0 0;font-size:12px">Per salvare il PDF scegli «Salva come PDF» come stampante nella finestra di stampa. Nella versione online dentro Claude la stampa può essere bloccata: in quel caso usa il file HTML aperto nel browser oppure «Copia tabella».</p>
+</dialog>
+<div id="printArea" class="pa"></div>
+<style id="pageStyle"></style>
+<div class="toast" id="toast"></div>
+
+<script>
+const ORIGINAL = {"meta": {"titolo": "Raffronto preventivi – Camponogara", "iva": 10}, "lav": [{"id": "l1", "nome": "ALLESTIMENTO CANTIERE", "offerte": [{"id": "o1", "impresa": "C.M.E. Andrea", "importo": 23340.0}, {"id": "o2", "impresa": "Armin", "importo": 0.0}, {"id": "o3", "impresa": "Sartorato", "importo": 36902.7}]}, {"id": "l2", "nome": "SCAVI RINTERI TRASPOTI DISCARICA", "offerte": [{"id": "o4", "impresa": "C.M.E. Andrea", "importo": 4046.4}, {"id": "o5", "impresa": "Armin", "importo": 4949.45}, {"id": "o6", "impresa": "Sartorato", "importo": 5846.42}]}, {"id": "l3", "nome": "CALCESTRUZZI FERRO PER CLS", "offerte": [{"id": "o7", "impresa": "C.M.E. Andrea", "importo": 71717.0}, {"id": "o8", "impresa": "Armin", "importo": 67366.81}, {"id": "o9", "impresa": "Sartorato", "importo": 83212.06}]}, {"id": "l4", "nome": "STRUTTURE IN ELEVAZIONE E SOLAI METALLICI", "offerte": [{"id": "o10", "impresa": "C.M.E. Andrea", "importo": 215667.15}, {"id": "o11", "impresa": "Vettorato prezzi reali", "importo": 0.0}]}, {"id": "l5", "nome": "MURATURE IN BLOCCHI CANAPA", "offerte": [{"id": "o12", "impresa": "C.M.E. Andrera", "importo": 159954.01}, {"id": "o13", "impresa": "Armin", "importo": 263457.84}, {"id": "o14", "impresa": "Sartorato", "importo": 434834.52}]}, {"id": "l6", "nome": "RIFODERE E CONTROSOFFITTI", "offerte": [{"id": "o15", "impresa": "C.M.E. Andrea", "importo": 47955.26}, {"id": "o16", "impresa": "Armin", "importo": 44743.97}, {"id": "o17", "impresa": "Sartorato", "importo": 23692.18}]}, {"id": "l7", "nome": "INTONACI", "offerte": [{"id": "o18", "impresa": "C.M.E. Andrea", "importo": 29231.48}, {"id": "o19", "impresa": "Armin", "importo": 184216.66}, {"id": "o20", "impresa": "Sartorato", "importo": 158402.41}]}, {"id": "l8", "nome": "CANNE DI ESALAZIONE", "offerte": [{"id": "o21", "impresa": "C.M.E. Andrea", "importo": 1500.0}, {"id": "o22", "impresa": "Armin", "importo": 4702.5}, {"id": "o23", "impresa": "Sartorato", "importo": 1158.0}]}, {"id": "l9", "nome": "ISOLAMENTI E COIBENTI", "offerte": [{"id": "o24", "impresa": "C.M.E. Andrea", "importo": 51419.13}, {"id": "o25", "impresa": "Armin", "importo": 57063.15}, {"id": "o26", "impresa": "Sartorato", "importo": 82930.3}]}, {"id": "l10", "nome": "IMPERMEABILIZZAZIONI", "offerte": [{"id": "o27", "impresa": "C.M.E. Andrea", "importo": 41387.9}, {"id": "o28", "impresa": "Armin", "importo": 40488.58}, {"id": "o29", "impresa": "Sartorato", "importo": 47808.34}]}, {"id": "l11", "nome": "OPERE IN MARMO", "offerte": [{"id": "o30", "impresa": "C.M.E. Andrea", "importo": 11296.44}, {"id": "o31", "impresa": "Armin", "importo": 5162.22}, {"id": "o32", "impresa": "Sartorato", "importo": 10039.64}]}, {"id": "l12", "nome": "SOTTOFONDI E PAVIMENTI", "offerte": [{"id": "o33", "impresa": "C.M.E. Andrea", "importo": 92189.1}, {"id": "o34", "impresa": "Armin", "importo": 129639.58}, {"id": "o35", "impresa": "Sartorato", "importo": 157283.55}]}, {"id": "l13", "nome": "TINTEGGIATURA INTERNA", "offerte": [{"id": "o36", "impresa": "C.M.E. Andrea", "importo": 26030.38}, {"id": "o37", "impresa": "Armin", "importo": 37262.67}, {"id": "o38", "impresa": "Sartorato", "importo": 45166.89}]}, {"id": "l14", "nome": "ASSITENZA IMPIANTI", "offerte": [{"id": "o39", "impresa": "C.M.E. Andrea", "importo": 12600.0}, {"id": "o40", "impresa": "Armin", "importo": 26334.0}, {"id": "o41", "impresa": "Sartorato", "importo": 14952.0}]}, {"id": "l15", "nome": "OPERE ESTERNE", "offerte": [{"id": "o42", "impresa": "C.M.E. Andrea", "importo": 52554.0}, {"id": "o43", "impresa": "Armin", "importo": 54320.0}, {"id": "o44", "impresa": "Sartorato", "importo": 75519.0}]}, {"id": "l16", "nome": "IMPIANTO FOGNARIO", "offerte": [{"id": "o45", "impresa": "C.M.E. Andrea", "importo": 21000.0}, {"id": "o46", "impresa": "Armin", "importo": 39814.5}, {"id": "o47", "impresa": "Sartorato", "importo": 14826.3}]}, {"id": "l17", "nome": "IMPIANTO ELETTRICO", "offerte": [{"id": "o48", "impresa": "C.M.E. Andrea", "importo": 90753.0}, {"id": "o49", "impresa": "FO.R0", "importo": 0.0}, {"id": "o50", "impresa": "elettricista vettorato", "importo": 0.0}]}, {"id": "l18", "nome": "IMP.IDRO TERMO SANITARIO", "offerte": [{"id": "o51", "impresa": "C.M.E. Andrea", "importo": 36600.0}, {"id": "o52", "impresa": "Cesaro", "importo": 0.0}]}, {"id": "l19", "nome": "IMP. CLIMATIZZAZIONE EST./INV.", "offerte": [{"id": "o53", "impresa": "C.M.E. Andrea", "importo": 120000.0}, {"id": "o54", "impresa": "Cesaro", "importo": 0.0}]}, {"id": "l20", "nome": "SERRAMENTI", "offerte": [{"id": "o55", "impresa": "C.M.E. Andrea", "importo": 188360.0}, {"id": "o56", "impresa": "LaB&B srl", "importo": 0.0}, {"id": "o57", "impresa": "Piccolo Bruno", "importo": 0.0}]}, {"id": "l21", "nome": "INTERVENTI SU PARTI COMUNI", "offerte": [{"id": "o58", "impresa": "C.M.E. Andrea", "importo": 2000.0}, {"id": "o59", "impresa": "Armin", "importo": 6270.0}, {"id": "o60", "impresa": "Sartorato", "importo": 1294.9}]}, {"id": "l22", "nome": "LATTONERIE", "offerte": [{"id": "o61", "impresa": "C.M.E. Andrea", "importo": 11352.0}, {"id": "o62", "impresa": "Armin", "importo": 9099.86}, {"id": "o63", "impresa": "Sartorato", "importo": 10048.6}]}, {"id": "l23", "nome": "TETTI E COPERTURE", "offerte": [{"id": "o64", "impresa": "C.M.E. Andrea", "importo": 17987.5}, {"id": "o65", "impresa": "Armin", "importo": 24381.94}, {"id": "o66", "impresa": "Sartorato", "importo": 4763.9}]}, {"id": "l24", "nome": "LAVORAZIONE SANITARI ED ACCESSORI BAGNO", "offerte": [{"id": "o67", "impresa": "C.M.E. Andrea", "importo": 31800.0}, {"id": "o68", "impresa": "Cesaro", "importo": 0.0}]}, {"id": "l25", "nome": "ASCENSORE", "offerte": [{"id": "o69", "impresa": "C.M.E. Andrea", "importo": 39400.0}, {"id": "o70", "impresa": "Armin", "importo": 0.0}, {"id": "o71", "impresa": "Sartorato", "importo": 0.0}]}, {"id": "l26", "nome": "OPERE LOTTIZZAZIONE", "offerte": [{"id": "o72", "impresa": "Altea", "importo": 108.0}, {"id": "o73", "impresa": "Bertan", "importo": 77921.75}, {"id": "o74", "impresa": "Tecnoter", "importo": 127597.0}, {"id": "o75", "impresa": "Vanuzzo", "importo": 92156.5}]}], "sel": {"l1": "o3", "l2": "o6", "l3": "o9", "l4": "o10", "l5": "o14", "l6": "o17", "l7": "o20", "l8": "o23", "l9": "o26", "l10": "o29", "l11": "o32", "l12": "o35", "l13": "o38", "l14": "o41", "l15": "o44", "l16": "o47", "l17": "o48", "l18": "o51", "l19": "o53", "l20": "o55", "l21": "o60", "l22": "o63", "l23": "o66", "l24": "o67", "l25": "o69"}, "slots": [{"nome": "Versione CME con prezzi", "data": "2026-05-29", "items": {"o1": 23340.0, "o4": 4046.4, "o7": 71717.0, "o10": 215667.15, "o12": 159954.01, "o15": 47955.26, "o18": 29231.48, "o21": 1500.0, "o24": 51419.13, "o27": 41387.9, "o30": 11296.44, "o33": 92189.1, "o36": 26030.38, "o39": 12600.0, "o42": 52554.0, "o45": 21000.0, "o48": 90753.0, "o51": 36600.0, "o53": 120000.0, "o55": 188360.0, "o58": 2000.0, "o61": 11352.0, "o64": 17987.5, "o67": 31800.0, "o69": 39400.0}}, {"nome": "Versione CME con prezzi", "data": "2026-05-29", "items": {"o2": 0.0, "o5": 4949.45, "o8": 67366.81, "o10": 215667.15, "o13": 263457.84, "o16": 44743.97, "o19": 184216.66, "o22": 4702.5, "o25": 57063.15, "o28": 40488.58, "o31": 5162.22, "o34": 129639.58, "o37": 37262.67, "o40": 26334.0, "o43": 54320.0, "o46": 39814.5, "o48": 90753.0, "o51": 36600.0, "o53": 120000.0, "o55": 188360.0, "o59": 6270.0, "o62": 9099.86, "o65": 24381.94, "o67": 31800.0, "o69": 39400.0}}, null, null, null, null, null, null], "detr": [{"id": "d1", "desc": "Acconto Linea Ceramica", "importo": 25000, "attiva": true}, {"id": "d2", "desc": "Lavorazioni decurtate da prev. Danieli", "importo": 9454, "attiva": true}, {"id": "d3", "desc": "Acconto Lattoniere", "importo": 2000, "attiva": false}, {"id": "d4", "desc": "Acconti Danieli (i.c.)", "importo": 20402, "attiva": false}, {"id": "d5", "desc": "Residuo da preavviso fattura", "importo": 1763, "attiva": false}]};
+const KEY = 'raffronto-preventivi-camponogara-v1';
+let S, editMode=false, tab='confronto', armed={};
+
+const clone = o => JSON.parse(JSON.stringify(o));
+const $ = s => document.querySelector(s);
+const fmt = n => new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR',useGrouping:'always'}).format(n||0);
+const fmtN = n => new Intl.NumberFormat('it-IT',{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:'always'}).format(n||0);
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function parseN(s){ s=String(s).trim().replace(/[€\s]/g,''); if(!s) return 0;
+  if(s.includes(',')) s=s.replace(/\./g,'').replace(',','.'); else if(/^\d{1,3}(\.\d{3})+$/.test(s)) s=s.replace(/\./g,'');
+  const v=parseFloat(s); return isNaN(v)?0:v; }
+const uid = p => p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+
+const KEY2 = 'raffronto-preventivi-v2';
+let DB, saveOk=true;
+const curP = () => DB.projects.find(p=>p.id===DB.cur);
+const blank = () => ({meta:{titolo:'Nuovo progetto',iva:10},lav:[],sel:{},slots:Array(8).fill(null),detr:[]});
+function load(){
+  try{ const t=localStorage.getItem(KEY2); if(t){ DB=JSON.parse(t); DB.projects.forEach(p=>migrate(p.data)); } }catch(e){ DB=null; }
+  if(!DB||!Array.isArray(DB.projects)||!DB.projects.length){
+    let d=null; try{ const t=localStorage.getItem(KEY); if(t) d=migrate(JSON.parse(t)); }catch(e){}
+    DB={v:2,cur:'p1',projects:[{id:'p1',data:d||migrate(clone(ORIGINAL))}]};
+  }
+  if(!DB.projects.some(p=>p.id===DB.cur)) DB.cur=DB.projects[0].id;
+  S=curP().data;
+}
+function save(){
+  if(typeof ghAuto==='function') ghAuto();
+  try{ localStorage.setItem(KEY2,JSON.stringify(DB)); saveOk=true; }catch(e){ saveOk=false; }
+  const el=$('#saveState'); if(el){ el.className=saveOk?'muted':'err'; el.textContent=saveOk?'✓ salvato nel browser '+new Date().toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}):'⚠ salvataggio nel browser non disponibile: usa «Salva / Carica dati»'; }
+}
+function addProject(data){ const id=uid('p'); DB.projects.push({id,data}); switchTo(id); }
+function switchTo(id){ DB.cur=id; S=curP().data; collapsed.clear(); armed={}; save(); render(); }
+function renderProjects(){
+  $('#prjSel').innerHTML=DB.projects.map(p=>`<option value="${p.id}">${esc(p.data.meta.titolo||'(senza nome)')}</option>`).join('');
+  $('#prjSel').value=DB.cur;
+  const d=document.querySelector('[data-act=delprj]'); d.textContent=armed.prj?'Conferma eliminazione?':'Elimina'; d.classList.toggle('armed',!!armed.prj);
+}
+function toast(m){ const t=$('#toast'); t.textContent=m; t.classList.add('show'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('show'),2000); }
+
+/* ---- calcoli ---- */
+const offerById = id => { for(const l of S.lav) for(const o of l.offerte) if(o.id===id) return o; return null; };
+const subById = id => { for(const l of S.lav) for(const o of l.offerte) for(const s of o.sub) if(s.id===id) return s; return null; };
+const netOf = o => o.importo + o.sub.filter(s=>s.attiva).reduce((a,s)=>a+subSigned(s),0);
+const subSigned = s => (s.tipo==='sub'?-1:1)*s.importo;
+// istantanea = {items:{offertaId:importo}, sub:{voceId:importoConSegno}}
+function liveSnap(){ const items={}, sub={};
+  for(const l of S.lav){ const o=l.offerte.find(x=>x.id===S.sel[l.id]); if(!o) continue; items[o.id]=o.importo;
+    for(const s of o.sub) if(s.attiva) sub[s.id]=subSigned(s); }
+  return {items,sub}; }
+const snapOf = i => ({items:S.slots[i].items, sub:S.slots[i].sub||{}});
+const sum = o => Object.values(o).reduce((a,b)=>a+b,0);
+const total = sn => sum(sn.items)+sum(sn.sub);
+const addTot = sn => Object.values(sn.sub).filter(v=>v>0).reduce((a,b)=>a+b,0);
+const subTot = sn => Object.values(sn.sub).filter(v=>v<0).reduce((a,b)=>a+b,0);
+function lavTot(l,sn){ let t=0,has=false;
+  for(const o of l.offerte){ if(o.id in sn.items){ t+=sn.items[o.id]; has=true; }
+    for(const s of o.sub) if(s.id in sn.sub){ t+=sn.sub[s.id]; has=true; } }
+  return has?t:null; }
+const fv = v => v===null?'<span class="dim">-</span>':fmtN(v);
+const fsg = v => (v<0?'−':'+')+' '+fmtN(Math.abs(v));
+const detrTot = () => S.detr.filter(d=>d.attiva).reduce((a,d)=>a+d.importo,0);
+const ivaK = () => 1+(S.meta.iva||0)/100;
+const usedSlots = () => S.slots.map((s,i)=>s?i:-1).filter(i=>i>=0);
+const collapsed = new Set();
+function migrate(d){
+  d.lav.forEach(l=>{ l.offerte.forEach(o=>{ o.sub=o.sub||[]; });
+    if(l.sub&&l.sub.length){ const tgt=l.offerte.find(o=>o.id===d.sel[l.id])||l.offerte[0]; if(tgt) tgt.sub.push(...l.sub); }
+    delete l.sub; });
+  d.slots.forEach(s=>{ if(s) s.sub=s.sub||{}; }); return d; }
+
+/* ---- render confronto ---- */
+function renderConfronto(){
+  const used=usedSlots(), live=liveSnap(), snaps=used.map(snapOf), only=$('#onlyAll').checked;
+  const ec=editMode?'':' hide';
+  let h='<thead><tr><th class="ctl"></th><th class="l">Lavorazione / Impresa / Voce</th><th>Importo</th><th class="live">Selezione attuale</th>';
+  for(const i of used){ const s=S.slots[i];
+    h+=`<th class="slot"><div class="slothead"><input class="cell" data-slotname="${i}" value="${esc(s.nome)}" title="Nome ipotesi ${i+1}"><span class="muted" style="font-size:11px">Ipotesi ${i+1}</span><span class="row"><button class="btn sm" data-act="carica" data-i="${i}">↩ Carica</button><button class="btn sm danger" data-act="svuota" data-i="${i}">${armed['sv'+i]?'Conferma?':'Reset'}</button></span></div></th>`; }
+  h+=`<th class="ctl edit-only${ec}"></th></tr></thead><tbody>`;
+  for(const l of S.lav){
+    if(only && l.offerte.length<2) continue;
+    const nets=l.offerte.filter(o=>o.importo>0).map(netOf), min=nets.length>1?Math.min(...nets):null;
+    const col=collapsed.has(l.id), nsub=l.offerte.reduce((a,o)=>a+o.sub.length,0);
+    h+=`<tr class="grp"><td class="ctl"><button class="tg" data-act="tog" data-l="${l.id}" title="Apri/chiudi">${col?'▸':'▾'}</button></td>
+      <td><input class="cell nm" style="width:100%" data-lavname="${l.id}" value="${esc(l.nome)}">${col&&nsub?`<span class="badge" style="background:#eee;color:#555">${nsub} voci ±</span>`:''}</td>
+      <td></td>
+      <td class="n live">${fv(lavTot(l,live))}</td>${snaps.map(sn=>`<td class="n slot">${fv(lavTot(l,sn))}</td>`).join('')}
+      <td class="ctl edit-only${ec}"><button class="btn sm" data-act="addoff" data-l="${l.id}" title="Aggiungi impresa">+ impresa</button> <button class="btn sm danger" data-act="dellav" data-l="${l.id}">${armed['l'+l.id]?'Sì?':'×'}</button></td></tr>`;
+    if(col) continue;
+    for(const o of l.offerte){
+      const sel=S.sel[l.id]===o.id, net=netOf(o), best=min!==null&&o.importo>0&&net===min, hasSub=o.sub.some(s=>s.attiva);
+      h+=`<tr class="off${sel?' sel':''}"><td class="ctl"><input type="radio" class="rd" ${sel?'checked':''} data-pick="${l.id}|${o.id}" title="Seleziona"></td>
+      <td><div style="display:flex;align-items:center;gap:4px"><input class="cell nm" style="flex:1" data-impresa="${o.id}" value="${esc(o.impresa)}" placeholder="Impresa">${hasSub?`<span class="muted" style="font-size:12px" title="Importo con le voci attive">netto ${fmtN(net)}</span>`:''}${best?'<span class="badge">più bassa</span>':''}<button class="btn sm" data-act="addsub" data-o="${o.id}" title="Aggiungi addizione o sottrazione a questa impresa">+ Voce ±</button></div></td>
+      <td class="n${best?' best':''}"><input class="cell amt" data-importo="${o.id}" value="${o.importo?fmtN(o.importo):''}" placeholder="0,00" inputmode="decimal"></td>
+      <td class="n live">${sel?fmtN(o.importo):'<span class="dim">-</span>'}</td>`;
+      for(const sn of snaps){ const v=sn.items[o.id]; h+=`<td class="n slot">${v!==undefined?fmtN(v):'<span class="dim">-</span>'}</td>`; }
+      h+=`<td class="ctl edit-only${ec}"><button class="btn sm danger" data-act="deloff" data-l="${l.id}" data-o="${o.id}">${armed['o'+o.id]?'Sì?':'×'}</button></td></tr>`;
+      for(const s of o.sub){
+        const sg=s.tipo==='sub', cl=sg?'mi':'pl';
+        h+=`<tr class="sub ${s.tipo}"><td class="ctl"><input type="checkbox" class="rd" ${s.attiva?'checked':''} data-sattiva="${s.id}" title="Includi questa voce"></td>
+        <td class="d"><span class="sgn ${cl}">${sg?'−':'+'}</span><input class="cell nm" style="width:calc(100% - 62px)" data-sdesc="${s.id}" value="${esc(s.desc)}" placeholder="Descrizione della voce"> <button class="btn sm danger" data-act="delsub" data-s="${s.id}">${armed['s'+s.id]?'Sì?':'×'}</button></td>
+        <td class="n"><select class="tp" data-stipo="${s.id}"><option value="add"${sg?'':' selected'}>Addizione</option><option value="sub"${sg?' selected':''}>Sottrazione</option></select><input class="cell amt" style="width:100px" data-simp="${s.id}" value="${s.importo?fmtN(s.importo):''}" placeholder="0,00" inputmode="decimal"></td>
+        <td class="n live">${s.id in live.sub?`<span class="${cl}">${fsg(live.sub[s.id])}</span>`:'<span class="dim">-</span>'}</td>`;
+        for(const sn of snaps){ const v=sn.sub[s.id]; h+=`<td class="n slot">${v!==undefined?`<span class="${v<0?'mi':'pl'}">${fsg(v)}</span>`:'<span class="dim">-</span>'}</td>`; }
+        h+=`<td class="ctl edit-only${ec}"></td></tr>`;
+      }
+    }
+  }
+  if(!S.lav.length) h+=`<tr><td colspan="${5+used.length}" class="muted" style="padding:36px;text-align:center">Progetto vuoto. <button class="btn pri" data-act="addlav">+ Lavorazione</button></td></tr>`;
+  const k=ivaK();
+  h+=`</tbody><tfoot><tr><td></td><td>TOTALE IVA ESCLUSA</td><td></td><td class="n live">${fmt(total(live))}</td>${snaps.map(sn=>`<td class="n slot">${fmt(total(sn))}</td>`).join('')}<td class="edit-only${ec}"></td></tr>
+  <tr class="t2"><td></td><td>TOTALE IVATO (${S.meta.iva}%)</td><td></td><td class="n live">${fmt(total(live)*k)}</td>${snaps.map(sn=>`<td class="n slot">${fmt(total(sn)*k)}</td>`).join('')}<td class="edit-only${ec}"></td></tr></tfoot>`;
+  $('#tbl').innerHTML=h;
+  const sel=$('#slotSel'), cur=sel.value;
+  sel.innerHTML=S.slots.map((s,i)=>`<option value="${i}">Ipotesi ${i+1} ${s?'(occupata – sovrascrive)':'(vuota)'}</option>`).join('');
+  sel.value = cur!==''&&sel.querySelector(`option[value="${cur}"]`)?cur:String(Math.max(0,S.slots.findIndex(s=>!s)));
+}
+
+/* ---- render riepilogo ---- */
+function renderRiepilogo(){
+  const cols=[{n:'Selezione attuale',d:'',sn:liveSnap(),live:true}].concat(usedSlots().map(i=>({n:S.slots[i].nome,d:S.slots[i].data,i,sn:snapOf(i)})));
+  const k=ivaK(), dt=detrTot();
+  const tot=cols.map(c=>total(c.sn)); const min=Math.min(...tot.filter(t=>t>0));
+  const row=(lab,fn,cls='')=>`<tr class="${cls}"><td>${lab}</td>${cols.map((c,j)=>`<td class="n">${fn(c,j)}</td>`).join('')}</tr>`;
+  let h=`<thead><tr><th class="l"></th>${cols.map(c=>`<th>${c.live?'Selezione attuale':`<div style="font-weight:650">${esc(c.n)}</div><div class="muted" style="font-weight:400">Ipotesi ${c.i+1}</div>`}</th>`).join('')}</tr></thead><tbody>`;
+  h+=`<tr><td>Data</td>${cols.map(c=>`<td class="n">${c.live?'':`<input class="cell amt" type="date" data-slotdata="${c.i}" value="${esc(c.d)}" style="width:140px">`}</td>`).join('')}</tr>`;
+  h+=row('Offerte scelte',c=>fmt(sum(c.sn.items)));
+  h+=row('Addizioni (voci +)',c=>`<span class="pl">${fmt(addTot(c.sn))}</span>`);
+  h+=row('Sottrazioni (voci −)',c=>`<span class="mi">− ${fmt(Math.abs(subTot(c.sn)))}</span>`);
+  h+=row('Totale IVA esclusa',(c,j)=>fmt(tot[j]),'big');
+  h+=row(`Totale IVATO (${S.meta.iva}%)`,(c,j)=>fmt(tot[j]*k));
+  h+=row('Differenza dalla più bassa (imponibile)',(c,j)=>tot[j]>0&&isFinite(min)?(tot[j]-min===0?'<span class="badge">più bassa</span>':'+ '+fmt(tot[j]-min)):'-');
+  h+=row('Detrazioni',()=>`<span class="neg">− ${fmt(dt)}</span>`);
+  h+=row('Netto imponibile',(c,j)=>fmt(tot[j]-dt),'big');
+  h+=row('Netto ivato',(c,j)=>fmt((tot[j]-dt)*k),'res');
+  $('#sum').innerHTML=h+'</tbody>';
+  $('#detr').innerHTML=S.detr.map(d=>`<tr><td><input type="checkbox" class="rd" data-dattiva="${d.id}" ${d.attiva?'checked':''}></td><td><input class="cell nm" style="width:320px" data-ddesc="${d.id}" value="${esc(d.desc)}"></td><td><input class="cell amt" data-dimp="${d.id}" value="${fmtN(d.importo)}"></td><td><button class="btn sm danger" data-act="deldetr" data-d="${d.id}">${armed['d'+d.id]?'Sì?':'×'}</button></td></tr>`).join('')
+    +`<tr><td></td><td style="font-weight:650">Totale detrazioni attive</td><td class="n" style="font-weight:650">${fmt(dt)}</td><td></td></tr>`;
+  $('#iva').value=S.meta.iva;
+}
+
+function render(){
+  $('#titolo').value=S.meta.titolo; renderProjects();
+  $('#tab-confronto').classList.toggle('hide',tab!=='confronto');
+  $('#tab-riepilogo').classList.toggle('hide',tab!=='riepilogo');
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('act',b.dataset.tab===tab));
+  $('#btnEdit').classList.toggle('on',editMode);
+  document.querySelectorAll('.edit-only').forEach(e=>{ if(e.tagName==='BUTTON') e.classList.toggle('hide',!editMode); });
+  if(tab==='confronto') renderConfronto(); else renderRiepilogo();
+}
+const commit = () => { save(); render(); };
+function arm(key){ if(armed[key]){ delete armed[key]; return true; } armed[key]=1; setTimeout(()=>{ delete armed[key]; render(); },3000); render(); return false; }
+
+/* ---- eventi ---- */
+document.addEventListener('click',e=>{
+  const nt=e.target.closest('nav button'); if(nt){ tab=nt.dataset.tab; render(); return; }
+  const pk=e.target.closest('[data-pick]');
+  if(pk){ const [l,o]=pk.dataset.pick.split('|'); if(S.sel[l]===o) delete S.sel[l]; else S.sel[l]=o; commit(); return; }
+  const b=e.target.closest('[data-act]'); if(!b) return; const a=b.dataset.act;
+  if(a==='fissa'){ const i=+$('#slotSel').value, old=S.slots[i], sn=liveSnap(); S.slots[i]={nome:old?old.nome:'Ipotesi '+(i+1),data:new Date().toISOString().slice(0,10),items:sn.items,sub:sn.sub}; commit(); toast('Valori fissati in Ipotesi '+(i+1)); }
+  else if(a==='carica'){ const s=S.slots[+b.dataset.i]; S.sel={}; for(const l of S.lav){ const o=l.offerte.find(o=>o.id in s.items); if(o){ S.sel[l.id]=o.id; o.sub.forEach(x=>{ x.attiva = x.id in (s.sub||{}); }); } } commit(); toast('Selezione caricata da Ipotesi '+(+b.dataset.i+1)); }
+  else if(a==='svuota'){ if(arm('sv'+b.dataset.i)){ S.slots[+b.dataset.i]=null; commit(); } }
+  else if(a==='resetsel'){ if(arm('rs')){ S.sel={}; commit(); } }
+  else if(a==='edit'){ editMode=!editMode; render(); }
+  else if(a==='addlav'){ const l={id:uid('l'),nome:'NUOVA LAVORAZIONE',offerte:[{id:uid('o'),impresa:'',importo:0,sub:[]}]}; S.lav.push(l); commit(); }
+  else if(a==='addoff'){ S.lav.find(l=>l.id===b.dataset.l).offerte.push({id:uid('o'),impresa:'',importo:0,sub:[]}); commit(); }
+  else if(a==='deloff'){ if(arm('o'+b.dataset.o)){ const l=S.lav.find(l=>l.id===b.dataset.l); l.offerte=l.offerte.filter(o=>o.id!==b.dataset.o); if(S.sel[l.id]===b.dataset.o) delete S.sel[l.id]; commit(); } }
+  else if(a==='dellav'){ if(arm('l'+b.dataset.l)){ S.lav=S.lav.filter(l=>l.id!==b.dataset.l); delete S.sel[b.dataset.l]; collapsed.delete(b.dataset.l); commit(); } }
+  else if(a==='tog'){ const id=b.dataset.l; collapsed.has(id)?collapsed.delete(id):collapsed.add(id); render(); }
+  else if(a==='addsub'){ offerById(b.dataset.o).sub.push({id:uid('s'),desc:'',tipo:'add',importo:0,attiva:true}); commit(); }
+  else if(a==='delsub'){ if(arm('s'+b.dataset.s)){ S.lav.forEach(l=>l.offerte.forEach(o=>{ o.sub=o.sub.filter(s=>s.id!==b.dataset.s); })); commit(); } }
+  else if(a==='adddetr'){ S.detr.push({id:uid('d'),desc:'',importo:0,attiva:true}); commit(); }
+  else if(a==='deldetr'){ if(arm('d'+b.dataset.d)){ S.detr=S.detr.filter(d=>d.id!==b.dataset.d); commit(); } }
+  else if(a==='github'){ renderGh(); $('#ghdlg').showModal(); }
+  else if(a==='ghclose'){ $('#ghdlg').close(); }
+  else if(a==='ghtest'){ ghRun(ghTest,'Verifica connessione'); }
+  else if(a==='ghpush'){ ghRun(()=>ghPush(false).then(()=>'Salvato su GitHub.'),'Salvataggio'); }
+  else if(a==='ghforce'){ if(arm('gf')){ ghRun(()=>ghPush(true).then(()=>'Salvato su GitHub (sovrascritto).'),'Salvataggio forzato'); } else b.textContent='Conferma: sovrascrivere?'; }
+  else if(a==='ghpull'){ ghRun(ghPull,'Scaricamento'); }
+  else if(a==='ghundo'){ try{ const bk=JSON.parse(localStorage.getItem(GHBAK)); const g=DB.gh; DB=bk; DB.gh=g; S=curP().data; collapsed.clear(); localStorage.removeItem(GHBAK); save(); render(); renderGh(); toast('Scarico annullato'); }catch(_){ toast('Nessuna copia da ripristinare'); } }
+  else if(a==='stampa'){ renderPrintDlg(); $('#pdlg').showModal(); }
+  else if(a==='pclose'){ $('#pdlg').close(); }
+  else if(a==='doprint'){ const p=buildPrint(); if(!p.n) return; $('#printArea').innerHTML=p.html; const c=pcfg(); const o=c.orient==='auto'?(p.n>4?'landscape':'portrait'):c.orient; $('#pageStyle').textContent=`@page{size:A4 ${o};margin:10mm}`; try{ window.print(); }catch(_){ toast('Stampa non disponibile qui: apri il file HTML nel browser'); } }
+  else if(a==='copytsv'){ const p=buildPrint(); const ta=document.createElement('textarea'); ta.value=p.tsv; document.body.appendChild(ta); ta.select(); let ok=false; try{ ok=document.execCommand('copy'); }catch(_){} ta.remove(); if(ok) toast('Tabella copiata: incollala in Excel'); else { try{ navigator.clipboard.writeText(p.tsv).then(()=>toast('Tabella copiata'),()=>toast('Copia non riuscita')); }catch(_){ toast('Copia non riuscita'); } } }
+  else if(a==='dati'){ $('#json').value=JSON.stringify(S,null,1); $('#dlg').showModal(); }
+  else if(a==='showone'){ $('#json').value=JSON.stringify(S,null,1); }
+  else if(a==='showall'){ $('#json').value=JSON.stringify({v:2,projects:DB.projects.map(p=>p.data)},null,1); }
+  else if(a==='newprj'){ addProject(blank()); editMode=true; render(); toast('Nuovo progetto creato'); }
+  else if(a==='dupprj'){ const d=clone(S); d.meta.titolo=(S.meta.titolo||'Progetto')+' (copia)'; addProject(d); toast('Progetto duplicato'); }
+  else if(a==='delprj'){ if(DB.projects.length<2){ toast('Serve almeno un progetto'); } else if(arm('prj')){ DB.projects=DB.projects.filter(p=>p.id!==DB.cur); switchTo(DB.projects[0].id); toast('Progetto eliminato'); } }
+  else if(a==='close'){ $('#dlg').close(); }
+  else if(a==='copyjson'){ $('#json').select(); try{ navigator.clipboard.writeText($('#json').value).then(()=>toast('Copiato'),()=>document.execCommand('copy')); }catch(_){ try{document.execCommand('copy');toast('Copiato');}catch(__){} } }
+  else if(a==='dljson'){ try{ const u=URL.createObjectURL(new Blob([$('#json').value],{type:'application/json'})); const x=document.createElement('a'); x.href=u; x.download='raffronto-preventivi.json'; document.body.appendChild(x); x.click(); x.remove(); }catch(_){ toast('Download non disponibile: usa Copia'); } }
+  else if(a==='loadjson'){ try{ const d=JSON.parse($('#json').value); const list=Array.isArray(d.projects)?d.projects:[d]; if(!list.length||list.some(x=>!x.lav||!x.slots||!x.meta)) throw 0; list.forEach(x=>addProject(migrate(x))); $('#dlg').close(); toast(list.length>1?list.length+' progetti importati':'Progetto importato'); }catch(_){ toast('Testo non valido'); } }
+  else if(a==='orig'){ const d=migrate(clone(ORIGINAL)); d.meta.titolo+=' (originale Excel)'; addProject(d); $('#dlg').close(); toast('Progetto originale aggiunto'); }
+});
+$('#file').addEventListener('change',e=>{ const f=e.target.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{ $('#json').value=r.result; toast('File letto: premi «Carica il testo»'); }; r.readAsText(f); });
+$('#onlyAll').addEventListener('change',render);
+document.addEventListener('change',e=>{
+  const t=e.target, d=t.dataset; if(!d) return;
+  if(t.id==='titolo'){ S.meta.titolo=t.value; document.title=t.value; save(); renderProjects(); return; }
+  if(t.id==='prjSel'){ switchTo(t.value); return; }
+  if(t.id==='iva'){ S.meta.iva=parseN(t.value); commit(); return; }
+  if(d.impresa){ offerById(d.impresa).impresa=t.value; commit(); }
+  else if(d.importo){ offerById(d.importo).importo=parseN(t.value); commit(); }
+  else if(d.lavname){ S.lav.find(l=>l.id===d.lavname).nome=t.value; save(); }
+  else if(d.slotname){ S.slots[+d.slotname].nome=t.value; save(); }
+  else if(d.slotdata){ S.slots[+d.slotdata].data=t.value; save(); }
+  else if(d.sdesc){ subById(d.sdesc).desc=t.value; save(); }
+  else if(d.stipo){ subById(d.stipo).tipo=t.value; commit(); }
+  else if(d.simp){ subById(d.simp).importo=Math.abs(parseN(t.value)); commit(); }
+  else if(d.sattiva){ subById(d.sattiva).attiva=t.checked; commit(); }
+  else if(d.dattiva){ S.detr.find(x=>x.id===d.dattiva).attiva=t.checked; commit(); }
+  else if(d.ddesc){ S.detr.find(x=>x.id===d.ddesc).desc=t.value; save(); }
+  else if(d.dimp){ S.detr.find(x=>x.id===d.dimp).importo=parseN(t.value); commit(); }
+});
+document.addEventListener('focusin',e=>{ if(e.target.matches('input.amt[data-importo],input.amt[data-dimp],input.amt[data-simp]')){ const v=parseN(e.target.value); e.target.value=v?String(v).replace('.',','):''; e.target.select(); } });
+
+/* ---- GitHub ---- */
+const GHTOK='raffronto-preventivi-gh-token', GHBAK='raffronto-preventivi-backup';
+let ghToken='', ghBusy=false, ghSuppress=false, ghTimer=null, initDone=false, ghMsgTxt='', ghMsgKind='', ghConflict=false;
+try{ ghToken=localStorage.getItem(GHTOK)||''; }catch(e){}
+function ghc(){ const g=DB.gh=DB.gh||{};
+  const d={mode:'gist',gistId:'',gistFile:'raffronto-preventivi.json',repo:'',branch:'',path:'data/raffronto-preventivi.json',msg:'Aggiornamento raffronto preventivi',scope:'all',auto:false,remember:!!ghToken,sha:'',gistUpd:'',last:'',url:''};
+  for(const k in d) if(g[k]===undefined) g[k]=d[k]; return g; }
+const b64e = s => { let b=''; new TextEncoder().encode(s).forEach(x=>b+=String.fromCharCode(x)); return btoa(b); };
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+function ghErr(msg,extra){ const e=new Error(msg); Object.assign(e,extra||{}); return e; }
+async function ghFetch(method,path,body){
+  if(!ghToken) throw ghErr('Inserisci il token GitHub.');
+  let r;
+  try{ r=await fetch(path.startsWith('http')?path:'https://api.github.com'+path,{method,headers:Object.assign({Authorization:'Bearer '+ghToken,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'},body?{'Content-Type':'application/json'}:{}),body:body?JSON.stringify(body):undefined}); }
+  catch(e){ throw ghErr('Connessione a GitHub non riuscita (rete assente o bloccata dal browser). Nel Claude online le connessioni esterne sono bloccate: apri il file HTML direttamente nel browser.',{net:true}); }
+  if(!r.ok){ let m=''; try{ m=(await r.json()).message||''; }catch(_){}
+    if(r.status===401) throw ghErr('Token non valido o scaduto.',{status:401});
+    if(r.status===403) throw ghErr('Permesso negato o limite di richieste raggiunto'+(m?': '+m:'')+'. Controlla i permessi del token.',{status:403});
+    if(r.status===404) throw ghErr('Non trovato. Controlla ID/nome e che il token abbia accesso (per i repository privati GitHub risponde «non trovato» anche quando manca il permesso).',{status:404});
+    if(r.status===409||r.status===422) throw ghErr('Conflitto con la versione su GitHub'+(m?': '+m:'')+'.',{status:r.status,conflict:true});
+    throw ghErr('Errore GitHub '+r.status+(m?': '+m:''),{status:r.status}); }
+  return r.status===204?null:r.json();
+}
+function repoParts(c){ const p=c.repo.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/+$/,'').split('/');
+  if(p.length<2||!p[0]||!p[1]) throw ghErr('Indica il repository nel formato utente/nome-repo.');
+  const path=c.path.trim().replace(/^\/+/,''); if(!path) throw ghErr('Indica il percorso del file nel repository.');
+  return {o:encodeURIComponent(p[0]),r:encodeURIComponent(p[1]),path:path.split('/').map(encodeURIComponent).join('/'),br:c.branch.trim()}; }
+const contentsUrl = (x,withRef=true) => `/repos/${x.o}/${x.r}/contents/${x.path}`+(withRef&&x.br?`?ref=${encodeURIComponent(x.br)}`:'');
+function payload(){ const c=ghc(); const list=c.scope==='one'?[curP()]:DB.projects;
+  return {app:'raffronto-preventivi',v:2,exportedAt:new Date().toISOString(),projects:list.map(p=>({id:p.id,data:p.data}))}; }
+async function ghPush(force){
+  const c=ghc(), content=JSON.stringify(payload(),null,1);
+  if(c.mode==='gist'){
+    const file=(c.gistFile||'raffronto-preventivi.json').trim(), id=c.gistId.trim();
+    if(!id){ const r=await ghFetch('POST','/gists',{description:'Raffronto preventivi',public:false,files:{[file]:{content}}}); c.gistId=r.id; c.gistUpd=r.updated_at; c.url=r.html_url; }
+    else{
+      if(!force){ const cur=await ghFetch('GET','/gists/'+encodeURIComponent(id));
+        if(c.gistUpd&&cur.updated_at!==c.gistUpd) throw ghErr('Il Gist è stato modificato altrove dopo l\'ultima sincronizzazione. Scarica prima le modifiche, oppure forza il salvataggio.',{conflict:true});
+        if(!c.gistUpd&&cur.files&&cur.files[file]) throw ghErr('Nel Gist esiste già un file con questo nome. Scarica prima, oppure forza il salvataggio.',{conflict:true}); }
+      const r=await ghFetch('PATCH','/gists/'+encodeURIComponent(id),{files:{[file]:{content}}}); c.gistUpd=r.updated_at; c.url=r.html_url; }
+  } else {
+    const x=repoParts(c); let remote=null;
+    try{ remote=await ghFetch('GET',contentsUrl(x)); }catch(e){ if(e.status!==404) throw e; }
+    if(remote&&!force){
+      if(!c.sha) throw ghErr('Nel repository esiste già un file in questo percorso. Scarica prima, oppure forza il salvataggio.',{conflict:true});
+      if(remote.sha!==c.sha) throw ghErr('Il file su GitHub è stato modificato altrove dopo l\'ultima sincronizzazione. Scarica prima le modifiche, oppure forza il salvataggio.',{conflict:true}); }
+    const body={message:c.msg||'Aggiornamento raffronto preventivi',content:b64e(content)}; if(remote) body.sha=remote.sha; if(x.br) body.branch=x.br;
+    const r=await ghFetch('PUT',contentsUrl(x,false),body); c.sha=r.content.sha; c.url=r.content.html_url||'';
+  }
+  c.last=new Date().toISOString(); save();
+}
+function mergeRemote(text){
+  let d; try{ d=JSON.parse(text); }catch(_){ throw ghErr('Il file su GitHub non è un JSON valido.'); }
+  let list; if(Array.isArray(d.projects)) list=d.projects.map(x=>x&&x.data?{id:x.id,data:x.data}:{id:null,data:x}); else if(d&&d.lav) list=[{id:null,data:d}];
+  if(!list||!list.length||list.some(x=>!x.data||!x.data.lav||!x.data.slots||!x.data.meta)) throw ghErr('Il file su GitHub non contiene progetti validi.');
+  try{ localStorage.setItem(GHBAK,JSON.stringify(DB)); }catch(_){}
+  let upd=0, add=0;
+  for(const x of list){ migrate(x.data); const ex=x.id&&DB.projects.find(p=>p.id===x.id);
+    if(ex){ ex.data=x.data; upd++; } else { DB.projects.push({id:(x.id&&!DB.projects.some(p=>p.id===x.id))?x.id:uid('p'),data:x.data}); add++; } }
+  S=curP().data; collapsed.clear(); save(); render();
+  return `Scaricato: ${upd} progetti aggiornati, ${add} aggiunti.`;
+}
+async function ghPull(){
+  const c=ghc(); let text;
+  if(c.mode==='gist'){
+    const id=c.gistId.trim(); if(!id) throw ghErr('Indica l\'ID del Gist da scaricare.');
+    const g=await ghFetch('GET','/gists/'+encodeURIComponent(id)); const names=Object.keys(g.files||{});
+    const f=g.files[(c.gistFile||'').trim()]||(names.length===1?g.files[names[0]]:null);
+    if(!f) throw ghErr('Nel Gist non c\'è il file «'+c.gistFile+'».');
+    text=f.truncated?await (await fetch(f.raw_url)).text():f.content; c.gistUpd=g.updated_at; c.url=g.html_url;
+  } else {
+    const x=repoParts(c); const r=await ghFetch('GET',contentsUrl(x));
+    if(Array.isArray(r)||r.type!=='file') throw ghErr('Il percorso indicato non è un file.');
+    text=(r.encoding==='base64'&&r.content)?b64d(r.content):await (await fetch(r.download_url)).text(); c.sha=r.sha; c.url=r.html_url||'';
+  }
+  const msg=mergeRemote(text); c.last=new Date().toISOString(); save(); return msg;
+}
+async function ghTest(){
+  const u=await ghFetch('GET','/user'); const c=ghc(); let extra='';
+  if(c.mode==='gist'&&c.gistId.trim()){ const g=await ghFetch('GET','/gists/'+encodeURIComponent(c.gistId.trim())); extra=` · Gist trovato (${Object.keys(g.files).length} file)`; }
+  if(c.mode==='repo'){ const x=repoParts(c); const r=await ghFetch('GET',`/repos/${x.o}/${x.r}`); extra=` · repository «${r.full_name}» raggiungibile${r.permissions&&!r.permissions.push?' (ATTENZIONE: sola lettura)':''}`; }
+  return `Connesso come ${u.login}${extra}.`;
+}
+function ghDot(s){ $('#ghDot').className=s||''; }
+function ghSetBusy(b){ document.querySelectorAll('#ghdlg [data-act]').forEach(e=>{ if(e.dataset.act!=='ghclose') e.disabled=b; }); }
+async function ghRun(fn,label){
+  if(ghBusy) return; ghBusy=true; ghSuppress=true; ghConflict=false; ghSetBusy(true); ghMsgTxt=label+'…'; ghMsgKind=''; renderGh();
+  try{ ghMsgTxt=(await fn())||'Fatto.'; ghMsgKind='ok'; ghDot('ok'); }
+  catch(e){ ghMsgTxt=e.message; ghMsgKind='err'; ghConflict=!!e.conflict; ghDot('err'); if(e.conflict) ghc().auto=false; }
+  finally{ save(); ghBusy=false; ghSuppress=false; ghSetBusy(false); renderGh(); }
+}
+function ghAuto(){
+  if(!initDone||ghSuppress||ghBusy||!DB) return; const c=ghc(); if(!c.auto||!ghToken) return;
+  clearTimeout(ghTimer); ghTimer=setTimeout(()=>ghRun(()=>ghPush(false).then(()=>'Salvato su GitHub automaticamente.'),'Salvataggio automatico'),4000);
+}
+function renderGh(){
+  const c=ghc();
+  document.querySelectorAll('#ghdlg [data-gh]').forEach(e=>{ const k=e.dataset.gh; if(e.type==='checkbox') e.checked=!!c[k]; else e.value=c[k]; });
+  $('#ghTok').value=ghToken;
+  document.querySelectorAll('.gh-gist').forEach(e=>e.classList.toggle('hide',c.mode!=='gist'));
+  document.querySelectorAll('.gh-repo').forEach(e=>e.classList.toggle('hide',c.mode!=='repo'));
+  $('#ghTokHelp').innerHTML=(c.mode==='gist'?'Crea un token <i>classic</i> con il solo permesso <b>gist</b>':'Crea un token <i>fine-grained</i> limitato a quel repository, con <b>Contents: Read and write</b> (oppure un classic con permesso <b>repo</b>)')+' su <a href="https://github.com/settings/tokens" target="_blank" rel="noopener">github.com/settings/tokens</a>.';
+  const m=$('#ghMsg'); m.textContent=ghMsgTxt||(c.last?'Ultima sincronizzazione: '+new Date(c.last).toLocaleString('it-IT'):'Non ancora sincronizzato.'); m.className=ghMsgKind;
+  $('#btnForce').classList.toggle('hide',!ghConflict);
+  let hasBak=false; try{ hasBak=!!localStorage.getItem(GHBAK); }catch(_){} $('#btnUndo').disabled=!hasBak||ghBusy;
+  $('#ghLink').innerHTML=c.url?`Su GitHub: <a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.url)}</a>`:'';
+}
+document.addEventListener('change',e=>{
+  const t=e.target; if(t.id==='ghTok'){ ghToken=t.value.trim(); try{ if(ghc().remember&&ghToken) localStorage.setItem(GHTOK,ghToken); else localStorage.removeItem(GHTOK); }catch(_){} return; }
+  const k=t.dataset&&t.dataset.gh; if(!k) return; const c=ghc();
+  c[k]=t.type==='checkbox'?t.checked:(k==='msg'?t.value:t.value.trim());
+  if(['repo','branch','path'].includes(k)) c.sha=''; if(k==='gistId'||k==='gistFile') c.gistUpd='';
+  if(k==='remember'){ try{ if(c.remember&&ghToken) localStorage.setItem(GHTOK,ghToken); else localStorage.removeItem(GHTOK); }catch(_){} }
+  if(k==='auto'&&c.auto&&!ghToken) toast('Inserisci prima il token');
+  save(); renderGh();
+});
+
+/* ---- stampa / PDF ---- */
+function pcfg(){ const c=DB.pcfg=DB.pcfg||{}; c.cols=c.cols||{}; if(c.subs===undefined) c.subs=true; if(c.hide===undefined) c.hide=true; if(c.riep===undefined) c.riep=false; c.orient=c.orient||'auto'; return c; }
+function printCols(){ const c=pcfg(), on=k=>c.cols[k]!==false;
+  const cols=[{k:'importo',label:'Importo offerta'},{k:'live',label:'Selezione attuale'}];
+  usedSlots().forEach(i=>cols.push({k:'s'+i,i,label:S.slots[i].nome+' (Ipotesi '+(i+1)+')'}));
+  cols.forEach(x=>x.on=on(x.k)); return cols; }
+function buildPrint(){
+  const c=pcfg(), cols=printCols(), ch=cols.filter(x=>x.on);
+  if(!ch.length) return {html:'<p class="muted">Seleziona almeno una colonna.</p>',tsv:'',n:0};
+  const live=liveSnap(), snapFor=x=>x.k==='live'?live:snapOf(x.i), vcols=ch.filter(x=>x.k!=='importo');
+  const k=ivaK(), rows=[], tsv=[];
+  const emit=(type,label,cells)=>{ rows.push(`<tr class="${type}"><td>${esc(label)}</td>${cells.map(v=>`<td class="n">${v}</td>`).join('')}</tr>`); tsv.push([label,...cells.map(v=>String(v).replace(/<[^>]+>/g,'').replace(/ /g,' '))].join('\t')); };
+  const hasVal=cells=>cells.some((v,j)=>ch[j].k!=='importo'&&v!=='');
+  tsv.push(['',...ch.map(x=>x.label)].join('\t'));
+  for(const l of S.lav){
+    const gc=ch.map(x=>x.k==='importo'?'':(v=>v===null?'':fmtN(v))(lavTot(l,snapFor(x))));
+    if(c.hide&&vcols.length&&!hasVal(gc)) continue;
+    emit('grp',l.nome,gc);
+    for(const o of l.offerte){
+      const oc=ch.map(x=>x.k==='importo'?fmtN(o.importo):(o.id in snapFor(x).items?fmtN(snapFor(x).items[o.id]):''));
+      if(!(c.hide&&vcols.length&&!hasVal(oc))) emit('off',o.impresa||'—',oc);
+      if(c.subs) for(const s of o.sub){
+        const sc=ch.map(x=>x.k==='importo'?fsg(subSigned(s)):(s.id in snapFor(x).sub?fsg(snapFor(x).sub[s.id]):''));
+        if(c.hide&&vcols.length&&!hasVal(sc)) continue;
+        emit('sub',(s.tipo==='sub'?'− ':'+ ')+(s.desc||'voce'),sc);
+      }
+    }
+  }
+  if(vcols.length){
+    emit('tot','TOTALE IVA ESCLUSA',ch.map(x=>x.k==='importo'?'':fmt(total(snapFor(x)))));
+    emit('tot',`TOTALE IVATO (${S.meta.iva}%)`,ch.map(x=>x.k==='importo'?'':fmt(total(snapFor(x))*k)));
+  }
+  let html=`<h2>${esc(S.meta.titolo)}</h2><div class="meta">Stampato il ${new Date().toLocaleDateString('it-IT')} · IVA ${S.meta.iva}%</div>
+  <table><thead><tr><th></th>${ch.map(x=>`<th>${esc(x.label)}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>`;
+  if(c.riep&&vcols.length){
+    const dt=detrTot(), sn=vcols.map(snapFor);
+    const r=(lab,fn,cls='')=>`<tr class="${cls}"><td>${lab}</td>${sn.map(s=>`<td class="n">${fn(s)}</td>`).join('')}</tr>`;
+    html+=`<h3>Riepilogo</h3><table><thead><tr><th></th>${vcols.map(x=>`<th>${esc(x.label)}</th>`).join('')}</tr></thead><tbody>`
+      +r('Offerte scelte',s=>fmt(sum(s.items)))+r('Addizioni (voci +)',s=>fmt(addTot(s)))+r('Sottrazioni (voci −)',s=>'− '+fmt(Math.abs(subTot(s))))
+      +r('Totale IVA esclusa',s=>fmt(total(s)),'tot')+r(`Totale IVATO (${S.meta.iva}%)`,s=>fmt(total(s)*k))
+      +r('Detrazioni',s=>`<span class="neg">− ${fmt(dt)}</span>`)+r('Netto imponibile',s=>fmt(total(s)-dt),'tot')+r('Netto ivato',s=>fmt((total(s)-dt)*k),'res')+'</tbody></table>';
+    const dl=S.detr.filter(d=>d.attiva);
+    if(dl.length) html+=`<h3>Da detrarre</h3><table><tbody>${dl.map(d=>`<tr><td>${esc(d.desc)}</td><td class="n">${fmt(d.importo)}</td></tr>`).join('')}<tr class="tot"><td>Totale detrazioni</td><td class="n">${fmt(dt)}</td></tr></tbody></table>`;
+  }
+  return {html,tsv:tsv.join('\n'),n:ch.length};
+}
+function renderPrintDlg(){
+  const c=pcfg();
+  $('#pcols').innerHTML=printCols().map(x=>`<label><input type="checkbox" data-pcol="${x.k}" ${x.on?'checked':''}> ${esc(x.label)}</label>`).join('');
+  document.querySelectorAll('[data-popt]').forEach(e=>{ if(e.type==='checkbox') e.checked=!!c[e.dataset.popt]; else e.value=c[e.dataset.popt]; });
+  const p=buildPrint(); $('#pprev').innerHTML=p.html; $('#btnPrint').disabled=!p.n;
+}
+document.addEventListener('change',e=>{
+  const d=e.target.dataset; if(!d) return; const c=pcfg();
+  if(d.pcol){ c.cols[d.pcol]=e.target.checked; save(); renderPrintDlg(); }
+  else if(d.popt){ c[d.popt]=e.target.type==='checkbox'?e.target.checked:e.target.value; save(); renderPrintDlg(); }
+});
+
+load(); render(); save(); initDone=true; ghDot(ghToken?'':'');
+</script>
+</body>
+</html>
